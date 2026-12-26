@@ -1,0 +1,21 @@
+# Normalize text files to LF
+* text=auto
+
+# Java and Spring Boot files
+*.java text eol=lf
+*.xml text eol=lf
+*.properties text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sql text eol=lf
+
+# Documentation
+*.md text eol=lf
+*.http text eol=lf
+
+# Shell scripts
+*.sh text eol=lf
+
+# Windows scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf

@@ -1,0 +1,16 @@
+package com.airbnb.booking.entity;
+
+public enum BookingStatus {
+  PAYMENT_PENDING,
+  RELEASE_PENDING,
+  PAYMENT_FAILED,
+  PENDING,
+  RESERVED,
+  GUESTS_ADDED,
+  CONFIRM_PENDING,
+  CONFIRMED,
+  CANCEL_PENDING,
+  CANCELLED,
+  REJECTED,
+  EXPIRED
+}

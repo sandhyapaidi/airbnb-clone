@@ -1,0 +1,92 @@
+# Use VS Code REST Client, or copy requests into Postman.
+@token = PASTE_ACCESS_TOKEN
+@hotelId = 1
+@roomId = 1
+@bookingId = 1
+
+### Signup, then promote returned numeric user ID as shown in docs/WALKTHROUGH.md
+POST http://localhost:9081/auth/signup
+Content-Type: application/json
+
+{"name":"Sandhya","email":"manager@example.com","password":"LearningPass123!"}
+
+### Login again after role promotion
+POST http://localhost:9081/auth/login
+Content-Type: application/json
+
+{"email":"manager@example.com","password":"LearningPass123!"}
+
+### Create hotel
+POST http://localhost:9082/admin/hotels
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Bangalore Stay","city":"Bangalore","photos":[],"amenities":[]}
+
+### Create room; copy actual returned IDs
+POST http://localhost:9082/admin/hotels/{{hotelId}}/rooms
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"type":"Deluxe","basePrice":2500.00,"totalCount":2,"capacity":2,"photos":[],"amenities":[]}
+
+### Activate hotel: Kafka opens the inventory
+PATCH http://localhost:9082/admin/hotels/{{hotelId}}/activate
+Authorization: Bearer {{token}}
+
+### Check calendar (choose future dates)
+GET http://localhost:9083/inventory/rooms/{{roomId}}?startDate=2026-11-10&endDate=2026-11-12
+
+### Search available hotels
+POST http://localhost:9083/inventory/search
+Content-Type: application/json
+
+{"city":"Bangalore","startDate":"2026-11-10","endDate":"2026-11-12","roomsCount":1,"page":0,"size":10}
+
+### Create booking; 202 PENDING then poll
+POST http://localhost:9084/bookings
+Authorization: Bearer {{token}}
+Idempotency-Key: stay-demo-001
+Content-Type: application/json
+
+{"hotelId":{{hotelId}},"roomId":{{roomId}},"checkInDate":"2026-11-10","checkoutDate":"2026-11-12","roomsCount":1}
+
+### Get booking until RESERVED
+GET http://localhost:9084/bookings/{{bookingId}}
+Authorization: Bearer {{token}}
+
+### Replace guests (only in RESERVED/GUESTS_ADDED)
+POST http://localhost:9084/bookings/{{bookingId}}/guests
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"guests":[{"name":"Guest One","age":25,"gender":"FEMALE"}]}
+
+### Simulated successful payment; booking confirms through Kafka
+POST http://localhost:9084/bookings/{{bookingId}}/pay
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"provider":"MOCK_SUCCESS"}
+
+### Cancel booking; a simulated successful payment receives a full refund
+PATCH http://localhost:9084/bookings/{{bookingId}}/cancel
+Authorization: Bearer {{token}}
+
+### List my bookings
+GET http://localhost:9084/bookings/my
+Authorization: Bearer {{token}}
+
+### Refresh using cookie saved by your HTTP client at login
+POST http://localhost:9081/auth/refresh
+
+### Owner-scoped payment record
+GET http://localhost:9085/payments/bookings/{{bookingId}}
+Authorization: Bearer {{token}}
+
+### Simulate decline on a DIFFERENT reserved booking
+POST http://localhost:9084/bookings/{{bookingId}}/pay
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"provider":"MOCK_DECLINE"}

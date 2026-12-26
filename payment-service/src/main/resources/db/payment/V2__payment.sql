@@ -1,0 +1,1 @@
+CREATE TABLE payment(booking_id bigint PRIMARY KEY,user_id bigint NOT NULL,amount numeric(14,2) NOT NULL CHECK(amount>0),currency varchar(3) NOT NULL,provider varchar(40) NOT NULL,status varchar(20) NOT NULL CHECK(status IN ('SUCCEEDED','FAILED','REFUNDED','VOIDED')),provider_reference varchar(150),reason text,updated_at timestamptz NOT NULL DEFAULT now());
